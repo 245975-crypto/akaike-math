@@ -232,6 +232,43 @@ table.lay td{vertical-align:top;padding:2px 6px}
 .mode.rv b,.mode.rv .small{color:var(--mark-ink)}
 @media (max-width:520px){.levels.gtabs{grid-template-columns:repeat(3,1fr)}.levels.gtabs .lv{flex-direction:column;align-items:center;gap:0}}
 .mode.ex{grid-column:1/-1;border-color:var(--ng);background:var(--ng-soft)}
+.mode.adv{grid-column:1/-1;border-color:#3a2f6e;background:linear-gradient(120deg,#3a2f6e,#8a5cd6);color:#fff}
+.mode.adv b,.mode.adv .small{color:#fff}
+.advhead{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.advhead .av{width:80px;height:80px;flex:none}.advhead .av svg{width:100%;height:100%}.advhead h2{margin:0 0 4px}.advhead p{margin:2px 0}
+.world{border-radius:16px;padding:12px;border:1px solid rgba(0,0,0,.12);color:#1d2a3a}
+.world .wt{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.world .wt b{font-family:var(--f-head);font-size:1.1rem}.world .wt span{font-size:.8rem;opacity:.85}
+.world.locked{filter:grayscale(.85);opacity:.7}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.node{background:rgba(255,255,255,.85);border:2px solid rgba(29,42,58,.25);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0;color:#1d2a3a;font:inherit}
+.node .ei{width:100%;max-width:72px;aspect-ratio:1/1}.node .ei svg{width:100%;height:100%}
+.node .en{font-size:.68rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.node .es{font-size:.75rem;color:#b8860b;font-weight:700}
+.node.boss{border-color:#b3362b;background:rgba(255,240,235,.92)}
+.node.lock{cursor:default}.node.lock .ei svg{filter:brightness(0);opacity:.25}
+.arena{position:relative;border-radius:16px;padding:12px 12px 64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px;overflow:hidden;color:#1d2a3a;border:1px solid rgba(0,0,0,.12)}
+.arena .side{display:flex;flex-direction:column;align-items:center;gap:4px}
+.arena .fig{width:min(34vw,140px);aspect-ratio:1/1}.arena .fig svg{width:100%;height:100%}
+.arena .pl .fig{width:min(24vw,96px);height:min(24vw,96px)}
+.arena .fig{display:block}.arena .fig>svg{display:block}
+.arena .vs{font-family:var(--f-head);font-weight:900;font-size:1.2rem;align-self:center;opacity:.6}
+.arena .life{font-size:1.2rem;color:#e8574a;letter-spacing:2px}.arena .life .dead{color:rgba(0,0,0,.18)}
+.arena .bar{width:90%;height:10px;border-radius:99px;background:rgba(0,0,0,.18);overflow:hidden;border:1px solid rgba(0,0,0,.25)}
+.arena .bar i{display:block;height:100%;background:linear-gradient(90deg,#e8574a,#f29a2e);transition:width .4s}
+.arena .fn{font-size:.8rem;font-weight:700}
+.arena .msg{position:absolute;left:10px;right:10px;bottom:8px;background:rgba(20,24,40,.85);color:#fff;border-radius:10px;padding:7px 12px;font-size:.88rem;font-weight:700;min-height:2.2em}
+.dmg{position:absolute;top:30%;right:18%;font-family:var(--f-head);font-weight:900;font-size:1.8rem;pointer-events:none}
+.dmg.f{color:#fff;text-shadow:0 0 4px #b3362b,0 2px 0 #b3362b}.dmg.m{left:14%;right:auto;color:#e8574a;text-shadow:0 0 4px #fff}
+.bq .tq{font-size:1.25rem}
+.stars3{font-size:2.4rem;color:#e6b800;letter-spacing:4px}.stars3 span{color:var(--line)}
+@media (prefers-reduced-motion:no-preference){
+ .dmg{animation:up .9s ease-out forwards}@keyframes up{from{transform:translateY(10px);opacity:1}to{transform:translateY(-30px);opacity:0}}
+ .fig.hit{animation:hit .5s}@keyframes hit{20%{transform:translateX(8px);filter:brightness(2)}40%{transform:translateX(-8px)}60%{transform:translateX(5px);filter:brightness(1.6)}}
+ .pl .fig.atk{animation:atk .45s}@keyframes atk{40%{transform:translateX(40px) scale(1.08)}}
+ .foe .fig.atk2{animation:atk2 .45s}@keyframes atk2{40%{transform:translateX(-40px) scale(1.08)}}
+ .fig.die{animation:die .9s forwards}@keyframes die{to{transform:scale(.2) rotate(30deg);opacity:0}}
+}
+.fig.die{opacity:.15}
 </style>
 </head>
 <body>
@@ -840,6 +877,49 @@ var AV=(function(){
   return {TYPES,RARES,draw,drawRare,nameOf};
 })();
 
+// ===== 冒険モードの敵キャラ =====
+var EN=(function(){
+  const INK='#1d2a3a';
+  const svg=(inner,lab)=>'<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(lab||'てき')+'">'+inner+'</svg>';
+  const shade=(c,a)=>{const n=parseInt(c.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;r=Math.max(0,Math.min(255,r+a));g=Math.max(0,Math.min(255,g+a));b=Math.max(0,Math.min(255,b+a));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+  const eyes=(y,cx,gap,mad)=>{cx=cx||60;gap=gap||11;const l=cx-gap,r=cx+gap;
+    let s='<circle cx="'+l+'" cy="'+y+'" r="6.5" fill="#fff" stroke="'+INK+'" stroke-width="1.5"/><circle cx="'+r+'" cy="'+y+'" r="6.5" fill="#fff" stroke="'+INK+'" stroke-width="1.5"/><circle cx="'+(l+1.5)+'" cy="'+(y+1)+'" r="3" fill="'+INK+'"/><circle cx="'+(r-1.5)+'" cy="'+(y+1)+'" r="3" fill="'+INK+'"/>';
+    if(mad)s+='<path d="M'+(l-8)+' '+(y-11)+' L'+(l+6)+' '+(y-6)+' M'+(r+8)+' '+(y-11)+' L'+(r-6)+' '+(y-6)+'" stroke="'+INK+'" stroke-width="3.2" stroke-linecap="round"/>';
+    return s};
+  const fangs=(y,cx,w)=>{cx=cx||60;w=w||10;return '<path d="M'+(cx-w)+' '+y+' q'+w+' 7 '+(w*2)+' 0" fill="#7a1f1f" stroke="'+INK+'" stroke-width="2"/><path d="M'+(cx-w+3)+' '+(y+.5)+' l2 4 l2 -4 M'+(cx+w-7)+' '+(y+.5)+' l2 4 l2 -4" fill="#fff" stroke="'+INK+'" stroke-width="1"/>'};
+  const grin=(y,cx)=>{cx=cx||60;return '<path d="M'+(cx-9)+' '+y+' q9 6 18 0" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'};
+  const sym=(t,x,y,size,col)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-weight="700" font-size="'+size+'" fill="'+(col||INK)+'">'+t+'</text>';
+  const horns=(y,c)=>'<path d="M38 '+(y+6)+' L30 '+(y-14)+' L48 '+(y+2)+'Z M82 '+(y+6)+' L90 '+(y-14)+' L72 '+(y+2)+'Z" fill="'+(c||'#f4efe0')+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';
+  const crown=(y,c)=>'<path d="M40 '+y+' L44 '+(y-16)+' L52 '+(y-6)+' L60 '+(y-20)+' L68 '+(y-6)+' L76 '+(y-16)+' L80 '+y+'Z" fill="'+(c||'#f5c518')+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="'+(y-6)+'" r="2.6" fill="#e8574a"/>';
+  const wings=(y,c)=>'<path d="M30 '+y+' Q8 '+(y-22)+' 4 '+(y+4)+' Q14 '+(y-2)+' 16 '+(y+10)+' Q22 '+(y+2)+' 30 '+(y+14)+'Z M90 '+y+' Q112 '+(y-22)+' 116 '+(y+4)+' Q106 '+(y-2)+' 104 '+(y+10)+' Q98 '+(y+2)+' 90 '+(y+14)+'Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';
+  const cape=c=>'<path d="M34 54 Q18 100 26 112 L94 112 Q102 100 86 54Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2"/>';
+  const feet=(c,y)=>'<ellipse cx="46" cy="'+(y||104)+'" rx="9" ry="5" fill="'+c+'" stroke="'+INK+'" stroke-width="2"/><ellipse cx="74" cy="'+(y||104)+'" rx="9" ry="5" fill="'+c+'" stroke="'+INK+'" stroke-width="2"/>';
+  const D={
+    fugo:{n:'フゴウコウモリ',d:'＋と−を入れかえてくる',f:()=>{const c='#8a5cd6';return wings(52,shade(c,-30))+'<circle cx="60" cy="62" r="27" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M42 40 L46 26 L52 38Z M78 40 L74 26 L68 38Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2"/>'+eyes(56,60,10,1)+fangs(70)+sym('±',60,88,13,'#fff')}},
+    kinoko:{n:'マイナスキノコ',d:'かっこの前のマイナスが大好き',f:()=>'<rect x="44" y="60" width="32" height="40" rx="12" fill="#f6ead2" stroke="'+INK+'" stroke-width="2.4"/><path d="M18 64 Q20 22 60 20 Q100 22 102 64Z" fill="#d94b3d" stroke="'+INK+'" stroke-width="2.4"/><circle cx="40" cy="42" r="6" fill="#fff"/><circle cx="80" cy="42" r="6" fill="#fff"/><circle cx="60" cy="32" r="5" fill="#fff"/>'+sym('−',60,58,22,'#fff')+eyes(74,60,8,1)+grin(90)+feet('#f6ead2',102)},
+    nezumi:{n:'ブンスウネズミ',d:'通分をこっそり忘れさせる',f:()=>{const c='#9aa6b6';return '<path d="M86 86 Q110 90 106 70" fill="none" stroke="'+INK+'" stroke-width="3"/><circle cx="38" cy="38" r="13" fill="'+c+'" stroke="'+INK+'" stroke-width="2.2"/><circle cx="82" cy="38" r="13" fill="'+c+'" stroke="'+INK+'" stroke-width="2.2"/><circle cx="38" cy="38" r="6" fill="#ffb3c1"/><circle cx="82" cy="38" r="6" fill="#ffb3c1"/><ellipse cx="60" cy="68" rx="30" ry="28" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/>'+eyes(62,60,10,1)+'<circle cx="60" cy="74" r="3.5" fill="#e8574a"/><path d="M40 76 l-14 -2 M40 80 l-14 3 M80 76 l14 -2 M80 80 l14 3" stroke="'+INK+'" stroke-width="1.4"/>'+sym('½',60,93,12,'#fff')}},
+    kakko:{n:'カッコ大王',d:'【ボス】かっこと計算の順序の王',boss:1,f:()=>{const c='#e8574a';return '<ellipse cx="60" cy="72" rx="40" ry="36" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+crown(40)+'<path d="M14 70 q-10 0 -6 -22 M106 70 q10 0 6 -22" stroke="'+INK+'" stroke-width="3" fill="none"/>'+eyes(62,60,13,1)+fangs(80,60,13)+sym('( )',60,104,16,'#fff')+feet(shade(c,-40),106)}},
+    sukeru:{n:'エックスケルトン',d:'文字の項と数の項をまぜてくる',f:()=>'<rect x="38" y="24" width="44" height="40" rx="18" fill="#f2f0e6" stroke="'+INK+'" stroke-width="2.4"/><circle cx="51" cy="42" r="7" fill="'+INK+'"/><circle cx="69" cy="42" r="7" fill="'+INK+'"/><circle cx="52" cy="42" r="2.2" fill="#ff5a4a"/><circle cx="70" cy="42" r="2.2" fill="#ff5a4a"/><path d="M50 56 h20 M54 53 v6 M60 53 v6 M66 53 v6" stroke="'+INK+'" stroke-width="1.8"/><path d="M60 64 v34 M44 72 h32 M46 80 h28 M48 88 h24 M60 98 l-12 10 M60 98 l12 10 M44 72 l-14 14 M76 72 l14 14" stroke="#f2f0e6" stroke-width="5" stroke-linecap="round"/><path d="M60 64 v34 M44 72 h32 M46 80 h28 M48 88 h24 M60 98 l-12 10 M60 98 l12 10 M44 72 l-14 14 M76 72 l14 14" stroke="'+INK+'" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".5"/>'+sym('x',96,40,22,'#8a5cd6')},
+    kani:{n:'イコールガニ',d:'移項のたびに符号をはさみで切る',f:()=>{const c='#f2804a';return '<path d="M24 54 q-14 -10 -6 -26 q6 8 12 4 q-4 -10 4 -14 q8 10 -2 30Z M96 54 q14 -10 6 -26 q-6 8 -12 4 q4 -10 -4 -14 q-8 10 2 30Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2"/><path d="M30 86 l-14 12 M34 92 l-10 14 M90 86 l14 12 M86 92 l10 14" stroke="'+INK+'" stroke-width="3" stroke-linecap="round"/><ellipse cx="60" cy="74" rx="34" ry="24" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M50 50 v-10 M70 50 v-10" stroke="'+INK+'" stroke-width="2.4"/>'+eyes(40,60,10,1)+grin(78)+sym('＝',60,94,14,'#fff')}},
+    hebi:{n:'ヒレイスネーク',d:'比例と反比例をすりかえる',f:()=>{const c='#3fae5a';return '<path d="M20 100 Q20 80 44 84 Q76 90 80 70 Q84 50 64 48" fill="none" stroke="'+INK+'" stroke-width="16" stroke-linecap="round"/><path d="M20 100 Q20 80 44 84 Q76 90 80 70 Q84 50 64 48" fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"/><ellipse cx="58" cy="40" rx="22" ry="17" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/>'+eyes(36,58,9,1)+'<path d="M58 52 v8 l-4 4 M58 60 l4 4" stroke="#e8574a" stroke-width="2" fill="none"/>'+sym('y=ax',86,108,14,INK)}},
+    golem:{n:'レンリツゴーレム',d:'【ボス】2つの式で守りをかためる',boss:1,f:()=>{const c='#8c8f99';return '<rect x="18" y="56" width="18" height="38" rx="6" fill="'+shade(c,-20)+'" stroke="'+INK+'" stroke-width="2.2"/><rect x="84" y="56" width="18" height="38" rx="6" fill="'+shade(c,-20)+'" stroke="'+INK+'" stroke-width="2.2"/><rect x="32" y="40" width="56" height="64" rx="10" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/><rect x="40" y="14" width="40" height="30" rx="8" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/>'+horns(22,'#d0c9b2')+'<path d="M48 26 l8 4 M72 26 l-8 4" stroke="'+INK+'" stroke-width="3"/><circle cx="52" cy="33" r="3.5" fill="#37e0ff"/><circle cx="68" cy="33" r="3.5" fill="#37e0ff"/><path d="M44 62 l10 6 M70 84 l8 -10" stroke="'+shade(c,-50)+'" stroke-width="2"/>'+sym('{',52,92,38,'#fff')+'<text x="70" y="78" font-size="11" font-family="Times New Roman,serif" font-style="italic" fill="#fff">x+y</text><text x="70" y="94" font-size="11" font-family="Times New Roman,serif" font-style="italic" fill="#fff">x−y</text>'}},
+    sasori:{n:'グラフサソリ',d:'傾きと切片をとりちがえさせる',f:()=>{const c='#c98a3a';return '<path d="M84 70 Q110 60 104 30 Q100 18 90 24" fill="none" stroke="'+INK+'" stroke-width="10" stroke-linecap="round"/><path d="M84 70 Q110 60 104 30 Q100 18 90 24" fill="none" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/><path d="M90 24 l-8 -6 l2 10Z" fill="#e8574a" stroke="'+INK+'" stroke-width="1.5"/><path d="M30 64 q-18 -6 -16 -20 q8 6 10 0 M30 74 l-14 14 M40 82 l-8 16 M70 82 l8 16" stroke="'+INK+'" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="72" rx="32" ry="20" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/>'+eyes(66,48,9,1)+grin(78,48)+'<path d="M36 112 L86 92" stroke="#2f8fd8" stroke-width="3"/><text x="96" y="104" font-size="11" font-family="Times New Roman,serif" font-style="italic" fill="'+INK+'">a,b</text>'}},
+    dice:{n:'ダイスデビル',d:'「同様に確からしい」をかく乱する',f:()=>'<path d="M36 50 L30 28 L46 42Z M84 50 L90 28 L74 42Z" fill="#e8574a" stroke="'+INK+'" stroke-width="2"/><rect x="26" y="38" width="68" height="64" rx="12" fill="#fff" stroke="'+INK+'" stroke-width="2.6"/><circle cx="40" cy="52" r="4" fill="#e8574a"/><circle cx="80" cy="90" r="4" fill="'+INK+'"/><circle cx="40" cy="90" r="4" fill="'+INK+'"/><circle cx="80" cy="52" r="4" fill="'+INK+'"/>'+eyes(66,60,10,1)+fangs(82)+'<path d="M94 80 q14 4 16 18 l4 -6 m-4 6 l-6 -2" stroke="'+INK+'" stroke-width="2.4" fill="none"/>'},
+    iwa:{n:'インスウロック',d:'かたく閉じた式は割れない？',f:()=>{const c='#9a8f80';return '<path d="M18 96 L22 56 L40 34 L72 28 L98 46 L104 92 L86 106 L36 106Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/><path d="M40 34 L48 52 L36 70 M98 46 L84 58 L92 78" stroke="'+shade(c,-40)+'" stroke-width="2" fill="none"/>'+eyes(62,60,12,1)+fangs(78)+sym('( )( )',60,100,14,'#fff')}},
+    ryu:{n:'イチジカンスウ竜',d:'【ボス】直線のブレスをはく',boss:1,f:()=>{const c='#2f9e6f';return wings(56,shade(c,-30))+'<ellipse cx="60" cy="80" rx="30" ry="26" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/><ellipse cx="60" cy="84" rx="18" ry="16" fill="#e9f5d0" stroke="'+INK+'" stroke-width="1.6"/><ellipse cx="60" cy="40" rx="26" ry="22" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+horns(26,'#f4efe0')+eyes(36,60,11,1)+fangs(50,60,10)+'<path d="M84 52 L114 34" stroke="#f29a2e" stroke-width="4" stroke-linecap="round"/>'+sym('y=ax+b',60,90,10.5,INK)+feet(shade(c,-30),106)}},
+    oni:{n:'ルートオニ',d:'√の中を整理させない',f:()=>{const c='#d94b3d';return horns(32,'#f4efe0')+'<circle cx="60" cy="66" r="32" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/><path d="M30 46 Q60 30 90 46" fill="none" stroke="'+INK+'" stroke-width="3"/>'+eyes(60,60,11,1)+fangs(76,60,12)+sym('√',60,95,15,'#fff')+'<rect x="94" y="40" width="6" height="56" rx="3" fill="#8a6a3a" stroke="'+INK+'" stroke-width="1.6"/>'}},
+    tori:{n:'カイノコウシキバード',d:'± をひとつ落としていく',f:()=>{const c='#f2c531';return wings(56,'#f29a2e')+'<ellipse cx="60" cy="66" rx="28" ry="30" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M52 24 q8 -12 16 0" fill="#e8574a" stroke="'+INK+'" stroke-width="2"/>'+eyes(54,60,10,1)+'<path d="M54 66 L60 76 L66 66Z" fill="#f29a2e" stroke="'+INK+'" stroke-width="2"/>'+sym('x²',60,90,14,INK)+'<path d="M50 96 v10 M70 96 v10" stroke="#f29a2e" stroke-width="3"/>'}},
+    sankaku:{n:'サンヘイホウ・トライアングル',d:'斜辺がどれかを見失わせる',f:()=>{const c='#2f8fd8';return '<path d="M20 102 L100 102 L20 22Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/><rect x="20" y="90" width="12" height="12" fill="none" stroke="#fff" stroke-width="2"/>'+eyes(70,44,8,1)+grin(84,44)+sym('a²+b²=c²',50,97,10,'#fff')}},
+    kyojin:{n:'ソウジ巨人',d:'【ボス】面積比は2乗、体積比は3乗',boss:1,f:()=>{const c='#5b4aa8';return cape('#2c2350')+'<rect x="34" y="48" width="52" height="54" rx="14" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/><circle cx="60" cy="36" r="20" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+crown(20)+eyes(34,60,8,1)+grin(46)+sym('∽',60,86,26,'#fff')+'<circle cx="104" cy="96" r="6" fill="'+c+'" stroke="'+INK+'" stroke-width="1.6"/><circle cx="104" cy="96" r="2.5" fill="#fff"/>'}},
+    knight1:{n:'過去問ナイト',d:'入試の問1をつかさどる騎士',f:()=>{const c='#a9b4c2';return '<rect x="36" y="56" width="48" height="46" rx="8" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M38 22 Q60 6 82 22 L82 56 L38 56Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><rect x="44" y="34" width="32" height="8" rx="3" fill="'+INK+'"/><circle cx="53" cy="38" r="2" fill="#ff5a4a"/><circle cx="67" cy="38" r="2" fill="#ff5a4a"/><path d="M60 6 q10 -4 14 6" stroke="#e8574a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M98 30 L98 92" stroke="'+INK+'" stroke-width="3"/><path d="M92 82 h12" stroke="'+INK+'" stroke-width="3"/><path d="M14 62 h22 v22 q-11 10 -22 0Z" fill="#2457a6" stroke="'+INK+'" stroke-width="2"/>'+sym('問1',60,86,14,INK)}},
+    knight2:{n:'過去問ナイト・改',d:'問2を守る、より強い騎士',f:()=>{const c='#c9a43a';return '<rect x="36" y="56" width="48" height="46" rx="8" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M38 22 Q60 6 82 22 L82 56 L38 56Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><rect x="44" y="34" width="32" height="8" rx="3" fill="'+INK+'"/><circle cx="53" cy="38" r="2" fill="#37e0ff"/><circle cx="67" cy="38" r="2" fill="#37e0ff"/>'+horns(26,'#fff')+'<path d="M98 26 L98 92 M92 82 h12" stroke="'+INK+'" stroke-width="3"/><path d="M14 62 h22 v22 q-11 10 -22 0Z" fill="#b3362b" stroke="'+INK+'" stroke-width="2"/>'+sym('問2',60,86,14,INK)}},
+    madou:{n:'ジカンギレ魔導士',d:'残り時間をうばう魔法を使う',f:()=>{const c='#3a2f6e';return cape(c)+'<path d="M36 40 L60 2 L84 40Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="60" cy="44" rx="30" ry="6" fill="'+shade(c,-20)+'" stroke="'+INK+'" stroke-width="2"/><circle cx="60" cy="58" r="16" fill="#f2d6b3" stroke="'+INK+'" stroke-width="2.2"/>'+eyes(56,60,7,1)+'<path d="M48 68 q12 26 24 0" fill="#eee" stroke="'+INK+'" stroke-width="1.6"/><circle cx="98" cy="40" r="12" fill="#fff" stroke="'+INK+'" stroke-width="2"/><path d="M98 32 v8 l6 4" stroke="'+INK+'" stroke-width="2" fill="none"/><path d="M98 52 v54" stroke="#8a6a3a" stroke-width="4"/>'}},
+    maou:{n:'ニュウシ魔王',d:'【ラスボス】入試本番の大魔王',boss:1,f:()=>{const c='#2a2140';return cape('#8a1f2c')+wings(44,'#3a2f6e')+'<ellipse cx="60" cy="74" rx="32" ry="30" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/><circle cx="60" cy="44" r="24" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+horns(30,'#d8d0b8')+crown(24,'#f5c518')+'<path d="M44 40 l10 4 M76 40 l-10 4" stroke="#ff4a3a" stroke-width="3"/><circle cx="50" cy="48" r="4" fill="#ff4a3a"/><circle cx="70" cy="48" r="4" fill="#ff4a3a"/>'+fangs(58,60,10)+'<text x="60" y="94" text-anchor="middle" font-family="Hiragino Mincho ProN,serif" font-weight="700" font-size="22" fill="#f5c518">入</text>'}}
+  };
+  function draw(k){const e=D[k];return e?svg(e.f(),e.n):''}
+  return {D,draw};
+})();
+
 </script>
 <script>
 (function(){
@@ -862,7 +942,7 @@ let DATA=[], state={level:1,filter:0,list:[],from:''};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let profiles=LS.get('kn2-profiles',{list:[],cur:null});
 let P=null; // 現在のプロフィールのデータ
-function blank(){return {exams:{},marks:{},train:{},perfects:0,stageSeen:0,level:1,days:[],streak:0,bestStreak:0,unlocked:[]}}
+function blank(){return {adv:{},exams:{},marks:{},train:{},perfects:0,stageSeen:0,level:1,days:[],streak:0,bestStreak:0,unlocked:[]}}
 function loadCur(){
   const pr=profiles.list.find(p=>p.id===profiles.cur);
   if(!pr){P=null;return}
@@ -938,7 +1018,7 @@ const REVIEW=[
  {name:'中2',units:[{name:'式の計算',keys:['shiki2','tankou','mojishiki']},{name:'等式の変形',keys:['henkei']},{name:'連立方程式',keys:['renritsu']},{name:'1次関数',keys:['ichiji']},{name:'図形の角',keys:['kaku']},{name:'確率',keys:['kakuritsu2']},{name:'箱ひげ図',keys:['hakohige']}]},
  {name:'中3',units:[{name:'式の展開と因数分解',keys:['tenkai','insuu']},{name:'平方根',keys:['heihoukon','yuurika']},{name:'2次方程式',keys:['niji']},{name:'関数 y＝ax²',keys:['hirei','henka']},{name:'相似な図形',keys:['souji']},{name:'円',keys:['enshuu']},{name:'三平方の定理',keys:['sanheihou']},{name:'標本調査',keys:['hyouhon']}]}];
 window.addEventListener('hashchange',route);
-back.addEventListener('click',()=>{const h=location.hash;if(h.startsWith('#x-')){if(state.exam&&state.exam.phase==='solve'&&!confirm('とちゅうでやめますか？（解答は消えます）'))return;state.exam=null;location.hash='exam'}else if(h.startsWith('#q-')&&state.from){location.hash=state.from}else if(h.startsWith('#t-rv')){location.hash='review'}else if(h.startsWith('#t-')){location.hash='train'}else{location.hash=''}});
+back.addEventListener('click',()=>{const h=location.hash;if(h.startsWith('#a-')){location.hash='adv'}else if(h.startsWith('#x-')){if(state.exam&&state.exam.phase==='solve'&&!confirm('とちゅうでやめますか？（解答は消えます）'))return;state.exam=null;location.hash='exam'}else if(h.startsWith('#q-')&&state.from){location.hash=state.from}else if(h.startsWith('#t-rv')){location.hash='review'}else if(h.startsWith('#t-')){location.hash='train'}else{location.hash=''}});
 meBtn.addEventListener('click',()=>{location.hash=P?'my':'profile'});
 renderMe();
 // 旧データ（v1）の引きつぎ
@@ -953,6 +1033,8 @@ function route(){
   if(h==='train')return trainView();
   if(h==='review')return reviewView();
   if(h==='exam')return examView();
+  if(h==='adv')return advView();
+  {const m=h.match(/^a-(\d)-(\d)$/);if(m)return advBattle(+m[1],+m[2])}
   if(/^x-\d{4}$/.test(h))return examSession(+h.slice(2));
   if(h==='zukan')return P?zukanView():profileView();
   if(h.startsWith('t-'))return trainSession(h.slice(2));
@@ -978,11 +1060,11 @@ function homeView(){
   app.innerHTML='';
   const hc=heroCard();app.append(hc);const zk0=hc.querySelector('#zk');if(zk0)zk0.onclick=()=>{location.hash='zukan'};
   const rg=hc.querySelector('#reg');if(rg)rg.onclick=()=>{location.hash='profile'};
-  const modes=$(`<section class="modes"><button class="mode"><b>トレーニングモード</b><span class="small">計算などの似た問題を10問つづけて練習。何度でも新しい問題が出ます。</span></button>
+  const modes=$(`<section class="modes"><button class="mode adv"><b>⚔ 冒険モード</b><span class="small">問題に正解して敵をたおせ！進むほど強い敵（難しい問題）が待っている。最後は入試の魔王…！</span></button><button class="mode"><b>トレーニングモード</b><span class="small">計算などの似た問題を10問つづけて練習。何度でも新しい問題が出ます。</span></button>
     <button class="mode alt"><b>マイページ</b><span class="small">できた問題・まだの問題をチェックリストで確認。</span></button>
     <button class="mode ex"><b>過去問を年度ごとに解く</b><span class="small">その年の入試を本番のように通しで解いて、点数を記録。</span></button>
     <button class="mode rv"><b>3年間の復習</b><span class="small">中1・中2・中3の単元ごとに10問ずつ。苦手な単元をさかのぼって練習できます。</span></button></section>`);
-  const [mt,mm,mx,mr]=modes.querySelectorAll('button');mr.onclick=()=>{location.hash='review'};mx.onclick=()=>{location.hash='exam'};mt.onclick=()=>{location.hash='train'};mm.onclick=()=>{location.hash=P?'my':'profile'};
+  const [ma,mt,mm,mx,mr]=modes.querySelectorAll('button');ma.onclick=()=>{location.hash='adv'};mr.onclick=()=>{location.hash='review'};mx.onclick=()=>{location.hash='exam'};mt.onclick=()=>{location.hash='train'};mm.onclick=()=>{location.hash=P?'my':'profile'};
   app.append(modes);
   app.append($(`<section><h2>過去問にチャレンジ</h2><p class="lead">神奈川県公立高校入試（2016〜2025年ほか）の数学の問題を分野別に解けます。答えと解説はすぐに見られます。</p></section>`));
   const lvSec=$(`<section><h3>1. レベルを選ぶ</h3><div class="levels"></div></section>`);
@@ -1289,6 +1371,113 @@ function examGrade(ex){
   if(rs.length){app.append($(`<section class="panel"><h3>${y}年のこれまでの記録</h3>${rs.slice().reverse().map(r=>`<div class="fieldrow"><div class="h"><span>${esc(r.d)}</span><span>${r.pct}点（${r.ok}/${r.n}）・${fmtT(r.t)}</span></div><div class="stack"><i style="width:${r.pct}%;background:var(--ok)"></i></div></div>`).join('')}</section>`))}
   const ag=$(`<div class="actions"><button class="btn sub">年度の一覧へ</button><button class="btn sub">もう一度この年を解く</button></div>`);
   const [l1,l2]=ag.querySelectorAll('button');l1.onclick=()=>{location.hash='exam'};l2.onclick=()=>{state.exam=null;examSession(y)};app.append(ag);
+}
+// ---------- 冒険モード ----------
+const ADV=[
+ {name:'はじまりの数の森',ds:'正負の数・分数・文字の式',bg:'linear-gradient(180deg,#cfeedd,#8fd3a8)',st:[
+  {e:'fugo',hp:3,keys:['seifu']},{e:'kinoko',hp:3,keys:['seifu','jouhou']},{e:'nezumi',hp:4,keys:['bunsu','ichijishiki']},{e:'kakko',hp:6,keys:['seifu','jouhou','bunsu','ichijishiki','hoteishiki1']}]},
+ {name:'文字の洞窟',ds:'方程式・式の計算・比例',bg:'linear-gradient(180deg,#d9d2c5,#a99b85)',st:[
+  {e:'sukeru',hp:3,keys:['hoteishiki1','shikinoatai']},{e:'kani',hp:4,keys:['shiki2','tankou']},{e:'hebi',hp:4,keys:['hirei1','kaku']},{e:'golem',hp:6,keys:['renritsu','henkei','shiki2','hoteishiki1']}]},
+ {name:'関数の荒野',ds:'1次関数・確率・展開と因数分解',bg:'linear-gradient(180deg,#fbe7b5,#e3b96b)',st:[
+  {e:'sasori',hp:4,keys:['ichiji','daihyou']},{e:'dice',hp:4,keys:['kakuritsu2','ougi']},{e:'iwa',hp:4,keys:['tenkai','insuu']},{e:'ryu',hp:7,keys:['ichiji','renritsu','insuu','kakuritsu2','hakohige']}]},
+ {name:'平方根の火山',ds:'平方根・2次方程式・三平方・相似',bg:'linear-gradient(180deg,#ffd2c2,#e0735a)',st:[
+  {e:'oni',hp:4,keys:['heihoukon','yuurika']},{e:'tori',hp:4,keys:['niji','henka','hirei']},{e:'sankaku',hp:5,keys:['sanheihou','enshuu']},{e:'kyojin',hp:7,keys:['souji','rittai','niji','sanheihou','mojishiki','hyouhon']}]},
+ {name:'入試の城',ds:'本物の神奈川入試の問題が敵になる！',bg:'linear-gradient(180deg,#c9d3ea,#5b6b9c)',st:[
+  {e:'knight1',hp:4,past:1},{e:'knight2',hp:5,past:2},{e:'madou',hp:5,past:3},{e:'maou',hp:8,past:4}]}
+];
+let PASTQ=null;
+function pastPool(lv){if(!PASTQ){PASTQ={1:[],2:[]};DATA.forEach(q=>{const a=autoInfo(q);if(a.full&&a.groups===1)(PASTQ[q.level]||(PASTQ[q.level]=[])).push(q)})}
+  return lv===1?PASTQ[1]:lv===2?PASTQ[1].concat(PASTQ[2]):PASTQ[2]}
+function advData(){return P?(P.adv||(P.adv={})):(state.advGuest||(state.advGuest={}))}
+function advUnlocked(w,s){if(P&&isAdmin(P.meta))return true;if(w===0&&s===0)return true;const c=advData();
+  if(s>0)return !!c[w+'-'+(s-1)];return !!c[(w-1)+'-3']}
+function advView(){
+  back.hidden=false; bt.textContent='冒険モード';
+  app.innerHTML='';const c=advData();
+  const tot=ADV.length*4,got=Object.keys(c).length,stars=Object.values(c).reduce((a,b)=>a+b,0);
+  app.append($(`<section class="advhead"><div class="av">${myAvatar()}</div><div><h2>数学の冒険</h2><p class="small">問題に正解すると攻撃！まちがえると反撃される。ハートが0になる前に敵をたおそう。進むほど敵が強く（問題が難しく）なるぞ。</p><p class="small"><b>クリア ${got}/${tot}</b>　★ ${stars}/${tot*3}</p></div></section>`));
+  if(!P)app.append($(`<p class="note">アカウントを登録すると、冒険の進み具合が記録されます。</p>`));
+  ADV.forEach((W,w)=>{const open=advUnlocked(w,0);
+    const sec=$(`<section class="world${open?'':' locked'}" style="background:${W.bg}"><div class="wt"><b>エリア${w+1}　${W.name}</b><span>${W.ds}</span></div><div class="path"></div></section>`);
+    const p=sec.querySelector('.path');
+    W.st.forEach((S,s)=>{const u=advUnlocked(w,s),k=w+'-'+s,st=c[k]||0,E=EN.D[S.e];
+      const b=$(`<button class="node${u?'':' lock'}${E.boss?' boss':''}" ${u?'':'disabled'} aria-label="${u?E.n:'まだ行けない'}"><span class="ei">${EN.draw(S.e)}</span><span class="en">${u?E.n:'？？？'}</span><span class="es">${u?(st?'★'.repeat(st)+'☆'.repeat(3-st):(E.boss?'BOSS':'NEW')):'🔒'}</span></button>`);
+      if(u)b.onclick=()=>{location.hash='a-'+w+'-'+s};p.append(b)});
+    app.append(sec)});
+}
+function advBattle(w,s){
+  const W=ADV[w],S=W&&W.st[s];if(!S||!advUnlocked(w,s)){location.hash='adv';return}
+  const E=EN.D[S.e];
+  back.hidden=false; bt.textContent='エリア'+(w+1)+'-'+(s+1);
+  const B={hp:S.hp,max:S.hp,life:3,combo:0,dmg:0,cnt:0,used:new Set(),over:false};
+  app.innerHTML='';
+  const ar=$(`<section class="arena" style="background:${W.bg}">
+    <div class="side pl"><div class="fig">${myAvatar()}</div><div class="life"></div></div>
+    <div class="vs">VS</div>
+    <div class="side foe"><div class="fig">${EN.draw(S.e)}</div><div class="bar"><i></i></div><div class="fn">${E.n}</div></div>
+    <div class="msg" role="status"></div></section>`);
+  app.append(ar);
+  const qbox=$(`<section class="paper bq"></section>`);app.append(qbox);
+  const after=$(`<div></div>`);app.append(after);
+  const msg=ar.querySelector('.msg'),bar=ar.querySelector('.bar i'),life=ar.querySelector('.life'),foe=ar.querySelector('.foe .fig'),me=ar.querySelector(".pl .fig");
+  function paint(){bar.style.width=(B.hp/B.max*100)+'%';life.innerHTML='❤'.repeat(B.life)+'<span class="dead">'+'❤'.repeat(3-B.life)+'</span>'}
+  function anim(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+  function pop(t,cls){const d=$(`<span class="dmg ${cls}">${t}</span>`);ar.append(d);setTimeout(()=>d.remove(),900)}
+  msg.textContent=E.n+' があらわれた！ '+E.d.replace(/^【[^】]+】/,'');
+  paint();
+  function nextQ(){
+    if(B.over)return;after.innerHTML='';qbox.innerHTML='';
+    if(S.past){const pool=pastPool(S.past).filter(q=>!B.used.has(q.idx));const q=pool.length?pool[Math.floor(Math.random()*pool.length)]:pastPool(S.past)[0];B.used.add(q.idx);
+      const a=autoInfo(q);
+      qbox.innerHTML=`<div class="qmeta"><span class="tag">${q.year}年 入試</span><span>${qLabel(q)}</span></div>${q.intro&&plain(q.intro).length?`<div class="intro">${q.intro}</div>`:''}<div class="body">${q.body}</div>`;
+      const g=qbox.querySelector('.choices');let done=false;
+      g.querySelectorAll('.ch').forEach(btn=>btn.addEventListener('click',()=>{if(done||B.over)return;done=true;const ok=btn.dataset.n===a.nums[0];
+        btn.classList.add(ok?'right':'wrong');if(!ok){const r=[...g.querySelectorAll('.ch')].find(x=>x.dataset.n===a.nums[0]);r&&r.classList.add('right')}
+        if(P){P.marks[q.id]==='ok'||setMark(q.id,ok?'ok':'ng')}
+        resolve(ok,q.expl?[q.expl]:[],true)}));
+      return}
+    const k=S.keys[Math.floor(Math.random()*S.keys.length)];const q=GEN.T[k].gen();
+    qbox.innerHTML=`<p class="small">${q.inst||T_INST(k)}　<span class="tag">${GEN.T[k].name}</span></p><div class="tq">${q.q}</div><div class="tchoices"></div>`;
+    const cb=qbox.querySelector('.tchoices');let done=false;
+    q.choices.forEach((c,j)=>{const b=$(`<button class="ch"><span class="cn">${j+1}</span><span class="cv">${c}</span></button>`);
+      b.onclick=()=>{if(done||B.over)return;done=true;const ok=j===q.ans;b.classList.add(ok?'right':'wrong');if(!ok)cb.children[q.ans].classList.add('right');
+        if(P){const r=P.train[k]||(P.train[k]={plays:0,best:0,correct:0,total:0});r.total++;if(ok)r.correct++;save()}
+        resolve(ok,q.expl.map(e=>`<p>${e}</p>`),false)};cb.append(b)});
+  }
+  function resolve(ok,expl,past){
+    B.cnt++;
+    if(ok){B.combo++;const crit=B.combo>=3&&B.combo%3===0;const d=crit?2:1;B.hp=Math.max(0,B.hp-d);
+      anim(me,'atk');anim(foe,'hit');pop((crit?'会心！ ':'')+'−'+d,'f');
+      msg.textContent=crit?'3連続正解！ 会心の一撃！ '+E.n+' に '+d+' ダメージ！':'正解！ '+E.n+' に '+d+' ダメージ！';
+      paint();if(B.hp<=0)return setTimeout(win,700);
+      setTimeout(nextQ,900);
+    }else{B.combo=0;B.life--;B.dmg++;anim(foe,'atk2');anim(me,'hit');pop('−❤','m');
+      msg.textContent=E.n+' の反撃！ ハートが1つへった…';paint();
+      const ex=$(`<section class="panel"><h3>解き方を確認しよう</h3>${expl.join('')||'<p>解説はありません。</p>'}</section>`);
+      const nb=$(`<div class="actions"><button class="btn">${B.life>0?'つぎの問題へ':'結果を見る'}</button></div>`);
+      nb.querySelector('button').onclick=()=>{if(B.life<=0)lose();else nextQ()};
+      after.append(nb,ex);nb.querySelector('button').focus({preventScroll:true});
+    }
+  }
+  function win(){B.over=true;const st=B.dmg===0?3:B.dmg===1?2:1;const c=advData(),k=w+'-'+s,first=!c[k];c[k]=Math.max(c[k]||0,st);
+    if(P){if(st===3)P.perfects=(P.perfects||0)+1;save()}
+    anim(foe,'die');
+    const last=w===ADV.length-1&&s===3,nextOk=!last;
+    const r=$(`<section class="result panel"><div class="stars3">${'★'.repeat(st)}<span>${'☆'.repeat(3-st)}</span></div><h3>${E.boss?(last?'ニュウシ魔王をたおした！ 冒険クリア！！':'ボスをたおした！ エリア'+(w+1)+' クリア！'):E.n+' をたおした！'}</h3>
+      <p class="small">${B.cnt}問中 ${B.cnt-B.dmg}問正解${st===3?'・ノーダメージ！':''}</p>
+      <div class="actions" style="justify-content:center">${nextOk?'<button class="btn" id="nx">次のステージへ →</button>':''}<button class="btn sub" id="mp">マップへ</button><button class="btn sub" id="rt">もう一度</button></div></section>`);
+    setTimeout(()=>{qbox.innerHTML='';after.innerHTML='';after.append(r);r.scrollIntoView({block:'nearest'});
+      const nx=r.querySelector('#nx');if(nx)nx.onclick=()=>{location.hash=s<3?'a-'+w+'-'+(s+1):'a-'+(w+1)+'-0'};
+      r.querySelector('#mp').onclick=()=>{location.hash='adv'};r.querySelector('#rt').onclick=()=>advBattle(w,s);
+      checkEvolve()},500);
+    msg.textContent=E.n+' をたおした！'+(first?' 新しい道がひらけた！':'');
+  }
+  function lose(){B.over=true;qbox.innerHTML='';after.innerHTML='';
+    msg.textContent='やられてしまった…';
+    const r=$(`<section class="result panel"><h3>やられてしまった…</h3><p class="small">${B.cnt}問中 ${B.cnt-B.dmg}問正解。あと ${B.hp} ダメージでたおせた！解き方を見直して、もう一度挑戦しよう。</p>
+      <div class="actions" style="justify-content:center"><button class="btn" id="rt">もう一度挑戦</button><button class="btn sub" id="mp">マップへ</button></div></section>`);
+    r.querySelector('#rt').onclick=()=>advBattle(w,s);r.querySelector('#mp').onclick=()=>{location.hash='adv'};after.append(r);checkEvolve()}
+  setTimeout(nextQ,600);
 }
 function zukanView(){
   back.hidden=false; bt.textContent='アバター図鑑';
