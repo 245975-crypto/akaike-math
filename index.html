@@ -269,6 +269,17 @@ table.lay td{vertical-align:top;padding:2px 6px}
  .fig.die{animation:die .9s forwards}@keyframes die{to{transform:scale(.2) rotate(30deg);opacity:0}}
 }
 .fig.die{opacity:.15}
+.getmon{display:flex;gap:12px;align-items:center;text-align:left;background:var(--mark);color:var(--mark-ink);border-radius:12px;padding:8px 14px}
+.getmon .gm{width:72px;height:72px;flex:none}.getmon .gm svg{width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){.getmon .gm svg{animation:pop 1s ease-out}}
+.zcell.mboss:not(.lock){border-color:#b3362b}
+.zcell .badge{font-size:.62rem;padding:0 4px}
+.world.final{color:#fff;border-color:#f5c518}
+.world.final.locked{background:linear-gradient(180deg,#2a2233,#4a3a4a);filter:none;opacity:1}
+.world.final .node{background:rgba(255,255,255,.9)}
+.path.one{grid-template-columns:minmax(0,160px);justify-content:center}
+.path.one .node .ei{max-width:120px}
+.arena.dark{color:#fff}.arena.dark .life .dead{color:rgba(255,255,255,.25)}
 </style>
 </head>
 <body>
@@ -868,12 +879,13 @@ var AV=(function(){
     return svg(s);
   }
   function draw(meta,stage){
+    if(meta&&meta.mon&&typeof EN!=='undefined'&&EN.D[meta.mon])return EN.draw(meta.mon);
     if(meta&&meta.rare)return drawRare(meta.rare);
     const t=TYPES.find(x=>x.k===(meta&&meta.type))||TYPES[0];const c=(meta&&meta.color)||'#2f8fd8';
     if(stage===0)return egg(c,t.mark);
     return svg((stage>=5?aura(c):'')+scaleG(stage,t.draw(c,stage)));
   }
-  function nameOf(meta,stage){if(meta&&meta.rare){const r=RARES.find(x=>x.k===meta.rare);return r?r.n:''}const t=TYPES.find(x=>x.k===meta.type)||TYPES[0];return t.names[stage]}
+  function nameOf(meta,stage){if(meta&&meta.mon&&typeof EN!=='undefined'&&EN.D[meta.mon])return EN.D[meta.mon].n;if(meta&&meta.rare){const r=RARES.find(x=>x.k===meta.rare);return r?r.n:''}const t=TYPES.find(x=>x.k===meta.type)||TYPES[0];return t.names[stage]}
   return {TYPES,RARES,draw,drawRare,nameOf};
 })();
 
@@ -914,6 +926,24 @@ var EN=(function(){
     knight1:{n:'過去問ナイト',d:'入試の問1をつかさどる騎士',f:()=>{const c='#a9b4c2';return '<rect x="36" y="56" width="48" height="46" rx="8" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M38 22 Q60 6 82 22 L82 56 L38 56Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><rect x="44" y="34" width="32" height="8" rx="3" fill="'+INK+'"/><circle cx="53" cy="38" r="2" fill="#ff5a4a"/><circle cx="67" cy="38" r="2" fill="#ff5a4a"/><path d="M60 6 q10 -4 14 6" stroke="#e8574a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M98 30 L98 92" stroke="'+INK+'" stroke-width="3"/><path d="M92 82 h12" stroke="'+INK+'" stroke-width="3"/><path d="M14 62 h22 v22 q-11 10 -22 0Z" fill="#2457a6" stroke="'+INK+'" stroke-width="2"/>'+sym('問1',60,86,14,INK)}},
     knight2:{n:'過去問ナイト・改',d:'問2を守る、より強い騎士',f:()=>{const c='#c9a43a';return '<rect x="36" y="56" width="48" height="46" rx="8" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><path d="M38 22 Q60 6 82 22 L82 56 L38 56Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4"/><rect x="44" y="34" width="32" height="8" rx="3" fill="'+INK+'"/><circle cx="53" cy="38" r="2" fill="#37e0ff"/><circle cx="67" cy="38" r="2" fill="#37e0ff"/>'+horns(26,'#fff')+'<path d="M98 26 L98 92 M92 82 h12" stroke="'+INK+'" stroke-width="3"/><path d="M14 62 h22 v22 q-11 10 -22 0Z" fill="#b3362b" stroke="'+INK+'" stroke-width="2"/>'+sym('問2',60,86,14,INK)}},
     madou:{n:'ジカンギレ魔導士',d:'残り時間をうばう魔法を使う',f:()=>{const c='#3a2f6e';return cape(c)+'<path d="M36 40 L60 2 L84 40Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="60" cy="44" rx="30" ry="6" fill="'+shade(c,-20)+'" stroke="'+INK+'" stroke-width="2"/><circle cx="60" cy="58" r="16" fill="#f2d6b3" stroke="'+INK+'" stroke-width="2.2"/>'+eyes(56,60,7,1)+'<path d="M48 68 q12 26 24 0" fill="#eee" stroke="'+INK+'" stroke-width="1.6"/><circle cx="98" cy="40" r="12" fill="#fff" stroke="'+INK+'" stroke-width="2"/><path d="M98 32 v8 l6 4" stroke="'+INK+'" stroke-width="2" fill="none"/><path d="M98 52 v54" stroke="#8a6a3a" stroke-width="4"/>'}},
+    kong:{n:'カラキングコング',d:'【真のラスボス】指揮棒ひとふりで、すべての問題をあやつる',boss:1,secret:1,f:()=>{const c='#3b2a22',sk='#b98a64';return '<g transform="translate(5,10) scale(.9)"><g fill="#f5c518" stroke="'+INK+'" stroke-width="1.2"><path d="M14 30 v-14 l9 -3 v12"/><circle cx="12" cy="30" r="3.4"/><circle cx="21" cy="27" r="3.4"/></g>'+
+      '<path d="M20 110 Q14 70 34 52 Q60 40 86 52 Q106 70 100 110Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+
+      '<path d="M22 84 Q8 96 14 112 L32 112 Q30 96 36 88Z" fill="'+c+'" stroke="'+INK+'" stroke-width="2.2"/>'+
+      '<path d="M86 62 Q100 44 104 26" fill="none" stroke="'+INK+'" stroke-width="15" stroke-linecap="round"/><path d="M86 62 Q100 44 104 26" fill="none" stroke="'+c+'" stroke-width="11" stroke-linecap="round"/>'+
+      '<circle cx="104" cy="24" r="8" fill="'+sk+'" stroke="'+INK+'" stroke-width="2"/>'+
+      '<path d="M102 20 L80 2" stroke="'+INK+'" stroke-width="4.4" stroke-linecap="round"/><path d="M102 20 L80 2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M104 22 l-5 -4" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M78 4 l-4 -3 M76 8 l-6 1 M82 1 l1 -4" stroke="#f5c518" stroke-width="1.6" stroke-linecap="round"/>'+
+      '<ellipse cx="60" cy="88" rx="22" ry="17" fill="#5a4136" stroke="'+INK+'" stroke-width="1.6"/>'+
+      '<path d="M48 56 l12 6 l12 -6 v12 l-12 -6 l-12 6Z" fill="#b3362b" stroke="'+INK+'" stroke-width="1.6"/><circle cx="60" cy="62" r="2.6" fill="#8a1f1f"/>'+
+      '<ellipse cx="60" cy="34" rx="25" ry="23" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+
+      '<path d="M42 38 Q42 24 60 24 Q78 24 78 38 Q78 52 60 52 Q42 52 42 38Z" fill="'+sk+'" stroke="'+INK+'" stroke-width="1.8"/>'+
+      '<path d="M40 28 Q60 18 80 28" fill="none" stroke="'+INK+'" stroke-width="4" stroke-linecap="round"/>'+
+      '<circle cx="51" cy="33" r="4" fill="#fff" stroke="'+INK+'" stroke-width="1.2"/><circle cx="69" cy="33" r="4" fill="#fff" stroke="'+INK+'" stroke-width="1.2"/><circle cx="52" cy="34" r="2.2" fill="#c0392b"/><circle cx="68" cy="34" r="2.2" fill="#c0392b"/>'+
+      '<path d="M44 26 L55 30 M76 26 L65 30" stroke="'+INK+'" stroke-width="3.2" stroke-linecap="round"/>'+
+      '<ellipse cx="56" cy="41" rx="2" ry="1.4" fill="'+INK+'"/><ellipse cx="64" cy="41" rx="2" ry="1.4" fill="'+INK+'"/>'+
+      '<path d="M50 47 Q60 43 70 47" fill="none" stroke="'+INK+'" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<circle cx="36" cy="34" r="5" fill="'+sk+'" stroke="'+INK+'" stroke-width="1.6"/><circle cx="84" cy="34" r="5" fill="'+sk+'" stroke="'+INK+'" stroke-width="1.6"/>'+
+      crown(14,'#f5c518')+'<text x="60" y="96" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-weight="700" font-size="13" fill="#f5c518">ff</text></g>'}},
     maou:{n:'ニュウシ魔王',d:'【ラスボス】入試本番の大魔王',boss:1,f:()=>{const c='#2a2140';return cape('#8a1f2c')+wings(44,'#3a2f6e')+'<ellipse cx="60" cy="74" rx="32" ry="30" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/><circle cx="60" cy="44" r="24" fill="'+c+'" stroke="'+INK+'" stroke-width="2.6"/>'+horns(30,'#d8d0b8')+crown(24,'#f5c518')+'<path d="M44 40 l10 4 M76 40 l-10 4" stroke="#ff4a3a" stroke-width="3"/><circle cx="50" cy="48" r="4" fill="#ff4a3a"/><circle cx="70" cy="48" r="4" fill="#ff4a3a"/>'+fangs(58,60,10)+'<text x="60" y="94" text-anchor="middle" font-family="Hiragino Mincho ProN,serif" font-weight="700" font-size="22" fill="#f5c518">入</text>'}}
   };
   function draw(k){const e=D[k];return e?svg(e.f(),e.n):''}
@@ -1001,7 +1031,7 @@ function overlay(svgH,title,msg){
 function checkEvolve(){
   if(!P)return;touchDay();const st=stageOf(xpOf(P));
   if(st>(P.stageSeen||0)){P.stageSeen=st;save();
-    if(!P.meta.rare)overlay(myAvatar(st),'進化した！',`${esc(P.meta.name)} のアバターは <b>${esc(AV.nameOf(P.meta,st))}</b> になった！`);
+    if(!P.meta.rare&&!P.meta.mon)overlay(myAvatar(st),'進化した！',`${esc(P.meta.name)} のアバターは <b>${esc(AV.nameOf(P.meta,st))}</b> になった！`);
     else overlay(AV.draw({type:P.meta.type,color:P.meta.color},st),'レベルアップ！',`経験値で「${esc(AV.nameOf({type:P.meta.type},st))}」まで育ちました。`);
   }
   P.unlocked=P.unlocked||[];
@@ -1383,22 +1413,29 @@ const ADV=[
  {name:'平方根の火山',ds:'平方根・2次方程式・三平方・相似',bg:'linear-gradient(180deg,#ffd2c2,#e0735a)',st:[
   {e:'oni',hp:4,keys:['heihoukon','yuurika']},{e:'tori',hp:4,keys:['niji','henka','hirei']},{e:'sankaku',hp:5,keys:['sanheihou','enshuu']},{e:'kyojin',hp:7,keys:['souji','rittai','niji','sanheihou','mojishiki','hyouhon']}]},
  {name:'入試の城',ds:'本物の神奈川入試の問題が敵になる！',bg:'linear-gradient(180deg,#c9d3ea,#5b6b9c)',st:[
-  {e:'knight1',hp:4,past:1},{e:'knight2',hp:5,past:2},{e:'madou',hp:5,past:3},{e:'maou',hp:8,past:4}]}
+  {e:'knight1',hp:4,past:1},{e:'knight2',hp:5,past:2},{e:'madou',hp:5,past:3},{e:'maou',hp:8,past:4}]},
+ {name:'最終決戦　まぼろしのコンサートホール',ds:'すべての単元と入試問題が、指揮棒ひとふりでおそいかかる！',bg:'linear-gradient(180deg,#3a1f4a,#8a2a3a)',secret:1,st:[
+  {e:'kong',hp:10,past:3,keys:['niji','sanheihou','souji','insuu','yuurika','ichiji','kakuritsu2','henkei','hyouhon','rittai']}]}
 ];
 let PASTQ=null;
 function pastPool(lv){if(!PASTQ){PASTQ={1:[],2:[]};DATA.forEach(q=>{const a=autoInfo(q);if(a.full&&a.groups===1)(PASTQ[q.level]||(PASTQ[q.level]=[])).push(q)})}
   return lv===1?PASTQ[1]:lv===2?PASTQ[1].concat(PASTQ[2]):PASTQ[2]}
 function advData(){return P?(P.adv||(P.adv={})):(state.advGuest||(state.advGuest={}))}
+function advAllNormal(){const c=advData();return ADV.every((W,w)=>W.secret||W.st.every((S,s)=>c[w+'-'+s]))}
 function advUnlocked(w,s){if(P&&isAdmin(P.meta))return true;if(w===0&&s===0)return true;const c=advData();
+  if(ADV[w]&&ADV[w].secret)return advAllNormal();
   if(s>0)return !!c[w+'-'+(s-1)];return !!c[(w-1)+'-3']}
+function advMons(){const all=[];ADV.forEach((W,w)=>W.st.forEach((S,s)=>all.push({e:S.e,k:w+'-'+s})));
+  const c=advData(),adm=P&&isAdmin(P.meta);return {all,got:all.filter(o=>adm||c[o.k]).map(o=>o.e)}}
 function advView(){
   back.hidden=false; bt.textContent='冒険モード';
   app.innerHTML='';const c=advData();
-  const tot=ADV.length*4,got=Object.keys(c).length,stars=Object.values(c).reduce((a,b)=>a+b,0);
+  const tot=ADV.reduce((a,W)=>a+W.st.length,0),got=Object.keys(c).length,stars=Object.values(c).reduce((a,b)=>a+b,0);
   app.append($(`<section class="advhead"><div class="av">${myAvatar()}</div><div><h2>数学の冒険</h2><p class="small">問題に正解すると攻撃！まちがえると反撃される。ハートが0になる前に敵をたおそう。進むほど敵が強く（問題が難しく）なるぞ。</p><p class="small"><b>クリア ${got}/${tot}</b>　★ ${stars}/${tot*3}</p></div></section>`));
   if(!P)app.append($(`<p class="note">アカウントを登録すると、冒険の進み具合が記録されます。</p>`));
   ADV.forEach((W,w)=>{const open=advUnlocked(w,0);
-    const sec=$(`<section class="world${open?'':' locked'}" style="background:${W.bg}"><div class="wt"><b>エリア${w+1}　${W.name}</b><span>${W.ds}</span></div><div class="path"></div></section>`);
+    if(W.secret&&!open){app.append($(`<section class="world final locked"><div class="wt"><b>？？？</b><span>すべてのステージをクリアすると、なにかが起こる…</span></div><div class="path one"><div class="node lock boss"><span class="ei">${EN.draw(W.st[0].e)}</span><span class="en">？？？</span><span class="es">🔒</span></div></div></section>`));return}
+    const sec=$(`<section class="world${open?'':' locked'}${W.secret?' final':''}" style="background:${W.bg}"><div class="wt"><b>${W.secret?'★':'エリア'+(w+1)+'　'}${W.name}</b><span>${W.ds}</span></div><div class="path${W.secret?" one":""}"></div></section>`);
     const p=sec.querySelector('.path');
     W.st.forEach((S,s)=>{const u=advUnlocked(w,s),k=w+'-'+s,st=c[k]||0,E=EN.D[S.e];
       const b=$(`<button class="node${u?'':' lock'}${E.boss?' boss':''}" ${u?'':'disabled'} aria-label="${u?E.n:'まだ行けない'}"><span class="ei">${EN.draw(S.e)}</span><span class="en">${u?E.n:'？？？'}</span><span class="es">${u?(st?'★'.repeat(st)+'☆'.repeat(3-st):(E.boss?'BOSS':'NEW')):'🔒'}</span></button>`);
@@ -1408,10 +1445,10 @@ function advView(){
 function advBattle(w,s){
   const W=ADV[w],S=W&&W.st[s];if(!S||!advUnlocked(w,s)){location.hash='adv';return}
   const E=EN.D[S.e];
-  back.hidden=false; bt.textContent='エリア'+(w+1)+'-'+(s+1);
+  back.hidden=false; bt.textContent=W.secret?'最終決戦':'エリア'+(w+1)+'-'+(s+1);
   const B={hp:S.hp,max:S.hp,life:3,combo:0,dmg:0,cnt:0,used:new Set(),over:false};
   app.innerHTML='';
-  const ar=$(`<section class="arena" style="background:${W.bg}">
+  const ar=$(`<section class="arena${W.secret?" dark":""}" style="background:${W.bg}">
     <div class="side pl"><div class="fig">${myAvatar()}</div><div class="life"></div></div>
     <div class="vs">VS</div>
     <div class="side foe"><div class="fig">${EN.draw(S.e)}</div><div class="bar"><i></i></div><div class="fn">${E.n}</div></div>
@@ -1427,7 +1464,7 @@ function advBattle(w,s){
   paint();
   function nextQ(){
     if(B.over)return;after.innerHTML='';qbox.innerHTML='';
-    if(S.past){const pool=pastPool(S.past).filter(q=>!B.used.has(q.idx));const q=pool.length?pool[Math.floor(Math.random()*pool.length)]:pastPool(S.past)[0];B.used.add(q.idx);
+    if(S.past&&(!S.keys||Math.random()<0.5)){const pool=pastPool(S.past).filter(q=>!B.used.has(q.idx));const q=pool.length?pool[Math.floor(Math.random()*pool.length)]:pastPool(S.past)[0];B.used.add(q.idx);
       const a=autoInfo(q);
       qbox.innerHTML=`<div class="qmeta"><span class="tag">${q.year}年 入試</span><span>${qLabel(q)}</span></div>${q.intro&&plain(q.intro).length?`<div class="intro">${q.intro}</div>`:''}<div class="body">${q.body}</div>`;
       const g=qbox.querySelector('.choices');let done=false;
@@ -1462,13 +1499,17 @@ function advBattle(w,s){
   function win(){B.over=true;const st=B.dmg===0?3:B.dmg===1?2:1;const c=advData(),k=w+'-'+s,first=!c[k];c[k]=Math.max(c[k]||0,st);
     if(P){if(st===3)P.perfects=(P.perfects||0)+1;save()}
     anim(foe,'die');
-    const last=w===ADV.length-1&&s===3,nextOk=!last;
-    const r=$(`<section class="result panel"><div class="stars3">${'★'.repeat(st)}<span>${'☆'.repeat(3-st)}</span></div><h3>${E.boss?(last?'ニュウシ魔王をたおした！ 冒険クリア！！':'ボスをたおした！ エリア'+(w+1)+' クリア！'):E.n+' をたおした！'}</h3>
+    const last=!!W.secret,FI=ADV.findIndex(x=>x.secret),wasLocked=!last&&first&&advAllNormal();
+    const nk=wasLocked?'a-'+FI+'-0':s<W.st.length-1?'a-'+w+'-'+(s+1):(ADV[w+1]&&advUnlocked(w+1,0)?'a-'+(w+1)+'-0':''),nextOk=!!nk;
+    const r=$(`<section class="result panel"><div class="stars3">${'★'.repeat(st)}<span>${'☆'.repeat(3-st)}</span></div><h3>${last?'カラキングコングをたおした！！ 真の冒険クリア！！':E.boss?(S.e==='maou'?'ニュウシ魔王をたおした！ 冒険クリア！':'ボスをたおした！ エリア'+(w+1)+' クリア！'):E.n+' をたおした！'}</h3>
+      ${wasLocked?'<p class="getmon" style="background:#3a1f4a;color:#fff"><b>……どこからか、指揮棒の音が聞こえる。<br>最終決戦の扉がひらいた！</b></p>':''}
       <p class="small">${B.cnt}問中 ${B.cnt-B.dmg}問正解${st===3?'・ノーダメージ！':''}</p>
-      <div class="actions" style="justify-content:center">${nextOk?'<button class="btn" id="nx">次のステージへ →</button>':''}<button class="btn sub" id="mp">マップへ</button><button class="btn sub" id="rt">もう一度</button></div></section>`);
+      ${first?`<div class="getmon"><div class="gm">${EN.draw(S.e)}</div><div><b>${E.n} をゲットした！</b><br><span class="small">図鑑の「モンスター」から、自分のアバターにできます。</span></div></div>`:''}
+      <div class="actions" style="justify-content:center">${nextOk?`<button class="btn" id="nx">${nk==='a-'+FI+'-0'?'最終決戦へ →':'次のステージへ →'}</button>`:''}${first&&P?'<button class="btn sub" id="zk2">図鑑で見る</button>':''}<button class="btn sub" id="mp">マップへ</button><button class="btn sub" id="rt">もう一度</button></div></section>`);
     setTimeout(()=>{qbox.innerHTML='';after.innerHTML='';after.append(r);r.scrollIntoView({block:'nearest'});
-      const nx=r.querySelector('#nx');if(nx)nx.onclick=()=>{location.hash=s<3?'a-'+w+'-'+(s+1):'a-'+(w+1)+'-0'};
+      const nx=r.querySelector('#nx');if(nx)nx.onclick=()=>{location.hash=nk};
       r.querySelector('#mp').onclick=()=>{location.hash='adv'};r.querySelector('#rt').onclick=()=>advBattle(w,s);
+      const zb=r.querySelector('#zk2');if(zb)zb.onclick=()=>{location.hash=P?'zukan':'profile'};
       checkEvolve()},500);
     msg.textContent=E.n+' をたおした！'+(first?' 新しい道がひらけた！':'');
   }
@@ -1483,16 +1524,17 @@ function zukanView(){
   back.hidden=false; bt.textContent='アバター図鑑';
   app.innerHTML='';
   const x=xpOf(P),st=stageOf(x),rs=rareStatus(P);
-  const seen=TYPES.length*(st+1)+rs.filter(o=>o.ok).length,total=TYPES.length*6+rs.length;
-  app.append($(`<section><h2>アバター図鑑</h2><p class="lead">見つけた数 <b>${seen}</b> / ${total}　経験値をためると進化した姿が見られます。レアキャラは条件をクリアすると手に入ります。</p></section>`));
-  const cur=$(`<section class="panel"><h3>いまのアバター</h3><div style="display:flex;gap:14px;align-items:center"><div style="width:90px;height:90px">${myAvatar(st)}</div><div><b>${esc(myName(st))}</b><p class="small">${esc(P.meta.rare?AV.RARES.find(r=>r.k===P.meta.rare).desc:(TYPES.find(t=>t.k===P.meta.type)||TYPES[0]).desc[st])}</p></div></div>
+  const mons=advMons();
+  const seen=TYPES.length*(st+1)+rs.filter(o=>o.ok).length+mons.got.length,total=TYPES.length*6+rs.length+mons.all.length;
+  app.append($(`<section><h2>アバター図鑑</h2><p class="lead">見つけた数 <b>${seen}</b> / ${total}　経験値をためると進化した姿が見られます。レアキャラは条件をクリアすると、モンスターは冒険モードでたおすと手に入ります。</p></section>`));
+  const cur=$(`<section class="panel"><h3>いまのアバター</h3><div style="display:flex;gap:14px;align-items:center"><div style="width:90px;height:90px">${myAvatar(st)}</div><div><b>${esc(myName(st))}</b><p class="small">${esc(P.meta.mon&&EN.D[P.meta.mon]?EN.D[P.meta.mon].d.replace(/^【[^】]+】/,''):P.meta.rare?AV.RARES.find(r=>r.k===P.meta.rare).desc:(TYPES.find(t=>t.k===P.meta.type)||TYPES[0]).desc[st])}</p></div></div>
     <div class="field" style="margin-top:8px"><b>色</b><div class="colors"></div></div></section>`);
   COLORS.forEach(c=>{const b=$(`<button aria-pressed="${c===P.meta.color}" style="background:${c}" aria-label="色"></button>`);b.onclick=()=>{P.meta.color=c;saveMeta();zukanView()};cur.querySelector('.colors').append(b)});
   app.append(cur);
   const nt=$(`<section class="panel"><h3>ふつうのアバター（6系統）</h3><p class="small">タップするとその系統に変えられます（経験値はそのまま）。</p><div></div></section>`);
-  TYPES.forEach(t=>{const row=$(`<div class="fieldrow"><div class="h"><span>${t.n}</span>${!P.meta.rare&&P.meta.type===t.k?'<span class="badge">使用中</span>':''}</div><div class="zrow"></div></div>`);
+  TYPES.forEach(t=>{const row=$(`<div class="fieldrow"><div class="h"><span>${t.n}</span>${!P.meta.rare&&!P.meta.mon&&P.meta.type===t.k?'<span class="badge">使用中</span>':''}</div><div class="zrow"></div></div>`);
     for(let i=0;i<6;i++){const open=i<=st;const b=$(`<button class="zcell ${open?'':'lock'}" ${open?'':'disabled'} title="${open?esc(t.names[i]):'？？？'}">${AV.draw({type:t.k,color:P.meta.color},i)}<span>${open?esc(t.names[i]):'？？？'}</span></button>`);
-      if(open)b.onclick=()=>{P.meta.type=t.k;P.meta.rare=null;saveMeta();toast(t.n+' にしました');zukanView()};row.querySelector('.zrow').append(b)}
+      if(open)b.onclick=()=>{P.meta.type=t.k;P.meta.rare=null;P.meta.mon=null;saveMeta();toast(t.n+' にしました');zukanView()};row.querySelector('.zrow').append(b)}
     nt.querySelector('div').append(row)});
   app.append(nt);
   const rr=$(`<section class="panel"><h3>レアキャラ（${rs.filter(o=>o.ok).length} / ${rs.length}）</h3><div class="rgrid"></div></section>`);
@@ -1500,9 +1542,15 @@ function zukanView(){
     const b=$(`<button class="rcard ${o.ok?'':'lock'}" ${o.ok?'':'aria-disabled="true"'}><div class="ra">${secret?'<svg viewBox="0 0 120 120"><circle cx="60" cy="62" r="44" fill="var(--line)"/><text x="60" y="80" font-size="56" text-anchor="middle" fill="var(--muted)" font-weight="bold">？</text></svg>':AV.drawRare(o.r.k)}</div><b>${o.ok?esc(o.r.n):'？？？'}</b>
       <span class="small">${o.ok?esc(o.r.desc):'条件：'+esc(secret?(o.r.k==='kami'?'？？？（すべてをきわめた者だけが…）':'？？？（数を重ね、しかも正確な者の前に…）'):o.r.hint)}</span>
       ${o.ok?(P.meta.rare===o.r.k?'<span class="badge">使用中</span>':'<span class="small" style="color:var(--accent)">タップして使う</span>'):`<span class="meter"><i style="width:${Math.round(o.v/o.n*100)}%"></i></span><span class="small">${secret?'':o.v+' / '+o.n}</span>`}</button>`);
-    if(o.ok)b.onclick=()=>{P.meta.rare=o.r.k;saveMeta();toast(o.r.n+' にしました');zukanView()};
+    if(o.ok)b.onclick=()=>{P.meta.rare=o.r.k;P.meta.mon=null;saveMeta();toast(o.r.n+' にしました');zukanView()};
     rr.querySelector('.rgrid').append(b)});
   app.append(rr);
+  const mp=$(`<section class="panel"><h3>モンスター（${mons.got.length} / ${mons.all.length}）</h3><p class="small">冒険モードでたおした敵がなかまになります。タップするとアバターにできます。</p><div class="zrow mrow"></div></section>`);
+  mons.all.forEach(o=>{const g=mons.got.includes(o.e);const E=EN.D[o.e];
+    const b=$(`<button class="zcell ${g?'':'lock'}${E.boss?' mboss':''}" ${g?'':'disabled'} title="${g?esc(E.n):'？？？'}">${EN.draw(o.e)}<span>${g?esc(E.n):'？？？'}</span>${g&&P.meta.mon===o.e?'<span class="badge">使用中</span>':''}</button>`);
+    if(g)b.onclick=()=>{P.meta.mon=o.e;P.meta.rare=null;saveMeta();toast(E.n+' をアバターにしました');zukanView()};
+    mp.querySelector('.mrow').append(b)});
+  app.append(mp);
 }
 function saveMeta(){profiles.list=profiles.list.map(p=>p.id===P.meta.id?P.meta:p);saveProfiles();renderMe()}
 function T_INST(k){return {seifu:'次の計算をしなさい。',jouhou:'次の計算をしなさい。',bunsu:'次の計算をしなさい。',mojishiki:'次の計算をしなさい。',tankou:'次の計算をしなさい。',heihoukon:'次の計算をしなさい。',tenkai:'次の式を展開しなさい。',insuu:'次の式を因数分解しなさい。'}[k]||'次の問いに答えなさい。'}
